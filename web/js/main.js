@@ -17,6 +17,7 @@ import simulator from './pages/simulator.js';
 import results from './pages/results.js';
 import playback from './pages/playback.js';
 import compare from './pages/compare.js';
+import scenarios from './pages/scenarios.js';
 
 const ROUTES = {
   '/': dashboard,
@@ -24,6 +25,7 @@ const ROUTES = {
   '/results': results,
   '/gantt': playback,
   '/compare': compare,
+  '/scenarios': scenarios,
 };
 
 const app = $('#app');
@@ -83,6 +85,8 @@ const NAV = [
   { path: '/results', label: 'Results', icon: 'results' },
   { path: '/gantt', label: 'Gantt playback', icon: 'gantt' },
   { path: '/compare', label: 'Compare', icon: 'compare' },
+  { heading: 'Library' },
+  { path: '/scenarios', label: 'Saved scenarios', icon: 'folder', badge: true },
 ];
 
 function mountShell() {
