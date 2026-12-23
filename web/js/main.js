@@ -15,11 +15,13 @@ import { mountLogin } from './pages/login.js';
 import dashboard from './pages/dashboard.js';
 import simulator from './pages/simulator.js';
 import results from './pages/results.js';
+import playback from './pages/playback.js';
 
 const ROUTES = {
   '/': dashboard,
   '/simulate': simulator,
   '/results': results,
+  '/gantt': playback,
 };
 
 const app = $('#app');
@@ -77,6 +79,7 @@ const NAV = [
   { heading: 'Simulate' },
   { path: '/simulate', label: 'Process input', icon: 'sliders' },
   { path: '/results', label: 'Results', icon: 'results' },
+  { path: '/gantt', label: 'Gantt playback', icon: 'gantt' },
 ];
 
 function mountShell() {
@@ -337,6 +340,7 @@ function palette() {
   const presets = PRESETS.map((p) => ({ group: 'Load workload', label: p.name, icon: p.icon, keywords: 'preset example ' + p.desc, run: () => loadPreset(p.key, { navigate: true }) }));
   openPalette([
     { group: 'Actions', label: 'Run simulation', icon: 'zap', hint: `${modKey}↵`, keywords: 'execute start', run: () => runSimulation() },
+    { group: 'Actions', label: 'Watch Gantt playback', icon: 'play', keywords: 'animate', run: () => go('/gantt') },
     { group: 'Actions', label: 'Save scenario', icon: 'save', hint: `${modKey}S`, run: saveFlow },
     { group: 'Actions', label: 'New blank scenario', icon: 'plus', run: newScenario },
     { group: 'Actions', label: 'Random workload', icon: 'dice', keywords: 'shuffle generate', run: () => { randomWorkload(); go('/simulate'); } },
@@ -360,6 +364,9 @@ function showShortcuts() {
       ${row([m, '↵'], 'Run simulation')}
       ${row([m, 'S'], 'Save scenario')}
       ${row(['Enter'], 'Next row / add process (process table)')}
+      ${row(['Space'], 'Play / pause (Gantt playback)')}
+      ${row(['←', '→'], 'Step one time unit (Gantt playback)')}
+      ${row(['Home', 'End'], 'Jump to start / end (Gantt playback)')}
       ${row(['?'], 'This help')}
     </div>`,
     actions: [{ label: 'Got it', kind: 'btn-primary', value: true }],
