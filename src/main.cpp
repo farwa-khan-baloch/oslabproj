@@ -1,6 +1,6 @@
 // SchedLab — CPU scheduling simulator.
-// Entry point: wires the HTTP API to the scheduling engine and the JSON store,
-// and serves the web UI.
+// Entry point: wires the HTTP API to the scheduling engine, the real-process
+// runner and the JSON store, and serves the web UI.
 
 #include <limits.h>
 #include <signal.h>
@@ -19,6 +19,7 @@
 #include "crypto.hpp"
 #include "http.hpp"
 #include "json.hpp"
+#include "realmode.hpp"
 #include "scheduler.hpp"
 #include "store.hpp"
 
@@ -589,6 +590,77 @@ int main(int argc, char** argv) {
     }
   });
 
+  api("GET", "/api/system", [&](const http::Request&, http::Response& res) { res.json(realmode::systemInfo()); });
+
+  authed("POST", "/api/real", [&](const http::Request& req, http::Response& res, const std::string& uid) {
+    Value body = Value::parse(req.body);
+    std::vector<sched::Process> procs;
+    sched::Config cfg;
+    std::string err;
+    if (!parseWorkload(body, procs, cfg, err)) return res.error(422, err);
+    int unitMs = body.get("unitMs").integer(20);
+    std::string mode = body.get("mode").str("enforce");
+    err = realmode::validate(procs, unitMs);
+    if (!err.empty()) return res.error(422, err);
+
+    double us = 0;
+    sched::Result plan = timedSimulate(procs, cfg, us);
+    realmode::Output o = mode == "native" ? realmode::runNative(procs, unitMs)
+                                          : realmode::runEnforced(procs, plan, unitMs);
+    if (!o.error.empty() && o.procs.empty()) return res.error(500, o.error);
+
+    Value out = Value::object();
+    out["mode"] = o.mode;
+    out["unitMs"] = o.unitMs;
+    out["cpu"] = o.cpu;
+    out["wallMs"] = o.wallMs;
+    out["childrenUserMs"] = o.childrenUserMs;
+    out["childrenSysMs"] = o.childrenSysMs;
+    out["signalsSent"] = o.signalsSent;
+    out["samples"] = o.samples;
+    out["parentPid"] = static_cast<int>(getpid());
+    if (!o.error.empty()) out["warning"] = o.error;
+    Value ps = Value::array();
+    for (size_t i = 0; i < o.procs.size(); ++i) {
+      const auto& p = o.procs[i];
+      Value v = Value::object();
+      v["id"] = procs[i].id;
+      v["pid"] = p.pid;
+      v["arrivalMs"] = p.arrivalMs;
+      v["plannedCpuMs"] = p.plannedCpuMs;
+      v["userMs"] = p.userMs;
+      v["sysMs"] = p.sysMs;
+      v["voluntarySwitches"] = p.voluntarySwitches;
+      v["involuntarySwitches"] = p.involuntarySwitches;
+      v["maxRssKb"] = p.maxRssKb;
+      v["minorFaults"] = p.minorFaults;
+      v["firstRunMs"] = p.firstRunMs;
+      v["completionMs"] = p.completionMs;
+      v["plannedCompletionMs"] = static_cast<double>(plan.stats[i].completion) * unitMs;
+      v["plannedFirstRunMs"] = static_cast<double>(plan.stats[i].firstRun) * unitMs;
+      ps.push(v);
+    }
+    out["processes"] = ps;
+    Value sl = Value::array();
+    for (const auto& s : o.slices) {
+      Value v = Value::object();
+      v["p"] = s.proc;
+      v["s"] = s.startMs;
+      v["e"] = s.endMs;
+      if (s.overrun) v["overrun"] = true;
+      sl.push(v);
+    }
+    out["slices"] = sl;
+    out["plan"] = resultJson(procs, cfg, plan, false, us);
+    out["system"] = realmode::systemInfo();
+    res.json(out);
+
+    std::lock_guard<std::mutex> lock(store.mu);
+    if (Value* u = store.userById(uid)) {
+      bumpStats(*u, "realRuns");
+      store.saveUsers();
+    }
+  });
 
   // ── scenarios ──
   authed("GET", "/api/scenarios", [&](const http::Request&, http::Response& res, const std::string& uid) {
