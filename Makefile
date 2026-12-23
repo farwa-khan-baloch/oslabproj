@@ -1,7 +1,7 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pthread
 
-SRC  := src/main.cpp src/http.cpp src/scheduler.cpp src/store.cpp src/crypto.cpp
+SRC  := src/main.cpp src/http.cpp src/scheduler.cpp src/realmode.cpp src/store.cpp src/crypto.cpp
 OBJ  := $(SRC:src/%.cpp=build/%.o)
 HDRS := $(wildcard src/*.hpp)
 
