@@ -1,17 +1,25 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pthread
 
+SRC  := src/main.cpp src/http.cpp src/scheduler.cpp src/store.cpp src/crypto.cpp
+OBJ  := $(SRC:src/%.cpp=build/%.o)
 HDRS := $(wildcard src/*.hpp)
 
-.PHONY: all test clean
+.PHONY: all run test clean
 
-all: build/scheduler.o
+all: build/schedlab
+
+build/schedlab: $(OBJ)
+	$(CXX) $(CXXFLAGS) -o $@ $^
 
 build/%.o: src/%.cpp $(HDRS) | build
 	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 build:
 	mkdir -p build
+
+run: build/schedlab
+	./build/schedlab
 
 test: build/test_scheduler
 	./build/test_scheduler
