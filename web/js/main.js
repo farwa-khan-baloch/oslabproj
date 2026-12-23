@@ -16,12 +16,14 @@ import dashboard from './pages/dashboard.js';
 import simulator from './pages/simulator.js';
 import results from './pages/results.js';
 import playback from './pages/playback.js';
+import compare from './pages/compare.js';
 
 const ROUTES = {
   '/': dashboard,
   '/simulate': simulator,
   '/results': results,
   '/gantt': playback,
+  '/compare': compare,
 };
 
 const app = $('#app');
@@ -80,6 +82,7 @@ const NAV = [
   { path: '/simulate', label: 'Process input', icon: 'sliders' },
   { path: '/results', label: 'Results', icon: 'results' },
   { path: '/gantt', label: 'Gantt playback', icon: 'gantt' },
+  { path: '/compare', label: 'Compare', icon: 'compare' },
 ];
 
 function mountShell() {
@@ -340,6 +343,7 @@ function palette() {
   const presets = PRESETS.map((p) => ({ group: 'Load workload', label: p.name, icon: p.icon, keywords: 'preset example ' + p.desc, run: () => loadPreset(p.key, { navigate: true }) }));
   openPalette([
     { group: 'Actions', label: 'Run simulation', icon: 'zap', hint: `${modKey}↵`, keywords: 'execute start', run: () => runSimulation() },
+    { group: 'Actions', label: 'Compare all algorithms', icon: 'compare', run: () => go('/compare') },
     { group: 'Actions', label: 'Watch Gantt playback', icon: 'play', keywords: 'animate', run: () => go('/gantt') },
     { group: 'Actions', label: 'Save scenario', icon: 'save', hint: `${modKey}S`, run: saveFlow },
     { group: 'Actions', label: 'New blank scenario', icon: 'plus', run: newScenario },
