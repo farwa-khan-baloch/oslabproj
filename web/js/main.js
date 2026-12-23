@@ -17,6 +17,7 @@ import simulator from './pages/simulator.js';
 import results from './pages/results.js';
 import playback from './pages/playback.js';
 import compare from './pages/compare.js';
+import real from './pages/real.js';
 import scenarios from './pages/scenarios.js';
 
 const ROUTES = {
@@ -25,6 +26,7 @@ const ROUTES = {
   '/results': results,
   '/gantt': playback,
   '/compare': compare,
+  '/real': real,
   '/scenarios': scenarios,
 };
 
@@ -85,6 +87,8 @@ const NAV = [
   { path: '/results', label: 'Results', icon: 'results' },
   { path: '/gantt', label: 'Gantt playback', icon: 'gantt' },
   { path: '/compare', label: 'Compare', icon: 'compare' },
+  { heading: 'Advanced' },
+  { path: '/real', label: 'Real processes', icon: 'terminal' },
   { heading: 'Library' },
   { path: '/scenarios', label: 'Saved scenarios', icon: 'folder', badge: true },
 ];
