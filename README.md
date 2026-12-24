@@ -4,6 +4,10 @@ A web app for exploring CPU scheduling. The scheduling engine, HTTP server, auth
 real-process runner are written in **C++17** with no external libraries; the interface is plain
 HTML/CSS/JavaScript served by the same binary.
 
+## Author & Contributions
+
+- **Haider (`@haidorrrr`)**: CPU Scheduling Engine (`FCFS`, `SJF`, `SRTF`, `Priority`, `Round Robin`, and `MLFQ` in `src/scheduler.*`), Linux Real-Process Runner (`src/realmode.*`), and Test Suite (`tests/`).
+  
 **Live demo:** <https://farwa-khan-baloch.github.io/oslabproj/> — a static build that runs entirely in the
 browser (see [Static build](#static-build-github-pages)). For the full app, including real-process
 mode, run the C++ server locally.
